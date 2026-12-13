@@ -20,7 +20,7 @@ begin
  if not found or r.status<>'active' or r.black_id is null then raise exception 'Game not active'; end if;
  if auth.uid() not in (r.white_id,r.black_id) then raise exception 'Not a player'; end if;
  l:=auth.uid(); w:=case when l=r.white_id then r.black_id else r.white_id end;
- if r.mode='public' and jsonb_array_length(r.moves)>=2 then
+ if r.mode in ('public','private') and jsonb_array_length(r.moves)>=2 then
  perform 1 from public.chess_profiles where user_id in (w,l) order by user_id for update;
  select elo into wr from public.chess_profiles where user_id=w;
  select elo into lr from public.chess_profiles where user_id=l;
